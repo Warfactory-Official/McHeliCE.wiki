@@ -151,3 +151,83 @@ AircraftFeatures:
       - NORMAL 
       - DOWN   
 ```
+## PhysicalProperties
+
+| Option Name             | Description                                                   | Type                        | Range / Notes                                     |
+| ----------------------- | ------------------------------------------------------------- | --------------------------- | ------------------------------------------------- |
+| Speed                   | Maximum speed of the aircraft                                  | Float                       | 0 → MaxSpeed                                      |
+| CanFloat                | Whether the aircraft can float on water                        | Boolean                     | true / false                                      |
+| FloatOffset             | Vertical offset applied when floating                          | Float                       | Negative = lower; positive = higher             |
+| MotionFactor            | Multiplier applied to aircraft movement                        | Float                       | 0 → 1                                            |
+| Gravity                 | Base gravity affecting aircraft                                 | Float                       | -50 → 50                                         |
+| RotationSnapValue       | Maximum snapping applied to autopilot rotations                | Float                       | -5 → 5                                           |
+| GravityInWater          | Gravity effect when in water                                    | Float                       | -50 → 50                                         |
+| StepHeight              | Maximum step height the aircraft can traverse on ground        | Float                       | 0 → 1000                                         |
+| CanRotOnGround          | Whether aircraft can rotate while on ground                    | Boolean                     | true / false                                      |
+| CanMoveOnGround         | Whether aircraft can move along ground                         | Boolean                     | true / false                                      |
+| OnGroundPitch           | Pitch applied to aircraft when on the ground                   | Float                       | -90 → 90                                         |
+| PivotTurnThrottle       | Throttle factor when performing pivot turns                    | Float                       | 1 → ∞                                            |
+
+### Mobility
+| Option Name | Description                       | Type  | Range / Notes           |
+| ----------- | --------------------------------- | ----- | --------------------- |
+| Yaw         | Maximum yaw rotation              | Float | 0 → 100               |
+| Pitch       | Maximum pitch rotation            | Float | 0 → 100               |
+| Roll        | Maximum roll rotation             | Float | 0 → 100               |
+| YawOnGround | Maximum yaw rotation on ground    | Float | 0 → 100               |
+
+### GroundPitchFactors
+| Option Name | Description                       | Type  | Range / Notes           |
+| ----------- | --------------------------------- | ----- | --------------------- |
+| Pitch       | Factor applied to pitch on ground | Float | 0 → 180               |
+| Roll        | Factor applied to roll on ground  | Float | 0 → 180               |
+
+### BodySize
+| Option Name | Description                       | Type  | Range / Notes           |
+| ----------- | --------------------------------- | ----- | --------------------- |
+| Height      | Height of the aircraft body        | Float | 0.1 → 1000            |
+| Width       | Width of the aircraft body         | Float | 0.1 → 1000            |
+
+### RotationLimits
+| Option Name | Description                           | Type                        | Range / Notes                           |
+| ----------- | ------------------------------------- | --------------------------- | ------------------------------------- |
+| Pitch.Min   | Minimum pitch rotation limit           | Float                       | 0 → MaxRotationPitch                   |
+| Pitch.Max   | Maximum pitch rotation limit           | Float                       | 0 → MaxRotationPitch                   |
+| Roll.Min    | Minimum roll rotation limit            | Float                       | 0 → MaxRotationRoll                    |
+| Roll.Max    | Maximum roll rotation limit            | Float                       | 0 → MaxRotationRoll                    |
+
+**Example**
+
+```yaml
+PhysicalProperties:
+  Speed: 120.0
+  CanFloat: true
+  FloatOffset: -0.5
+  MotionFactor: 1.0
+  Gravity: 9.8
+  RotationSnapValue: 2.5
+  GravityInWater: 5.0
+  StepHeight: 2.0
+  CanRotOnGround: true
+  CanMoveOnGround: true
+  OnGroundPitch: 5.0
+  PivotTurnThrottle: 1.2
+  Mobility:
+    Yaw: 45.0
+    Pitch: 30.0
+    Roll: 20.0
+    YawOnGround: 15.0
+  GroundPitchFactors:
+    Pitch: 90.0
+    Roll: 45.0
+  BodySize:
+    Height: 3.5
+    Width: 2.0
+  RotationLimits:
+    Pitch:
+      Min: -10.0
+      Max: 45.0
+    Roll:
+      Min: -5.0
+      Max: 30.0
+```
