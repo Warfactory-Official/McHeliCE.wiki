@@ -231,3 +231,28 @@ PhysicalProperties:
       Min: -5.0
       Max: 30.0
 ```
+
+## Armor
+
+All keys under `Armor` must match exactly as shown below. Values outside the specified ranges will be clamped to their min/max values.  
+
+| Option Name            | Description                                              | Type   | Range / Notes                                |
+| ---------------------- | -------------------------------------------------------- | ------ | -------------------------------------------- |
+| ArmorDamageFactor       | Factor reducing incoming damage based on armor          | Float  | 0 → 10,000                                   |
+| ArmorMinDamage          | Minimum damage applied when armor is considered         | Float  | 0 → 1,000,000                                |
+| ArmorMaxDamage          | Maximum damage applied when armor is considered         | Float  | 0 → 1,000,000                                |
+| DamageFactor            | Multiplier applied to all incoming damage               | Float  | 0 → 1                                        |
+| SubmergedDamageHeight   | The vertical offset relative to the aircraft's position at which water (or similar fluid blocks) starts damaging the aircraft      | Float  | -1000 → 1000                                 |
+
+---
+
+**Example**
+
+```yaml
+Armor:
+  ArmorDamageFactor: 500.0
+  ArmorMinDamage: 1000.0
+  ArmorMaxDamage: 50000.0
+  DamageFactor: 0.8
+  SubmergedDamageHeight: -2.5
+```
