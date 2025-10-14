@@ -411,7 +411,7 @@ Camera:
 
 ```yaml
 Seats:
-    # Seat 0 // Will default to pilot seat
+    # Seat 0
   - Pos: [0.0, 1.0, 0.0]
     Gunner: false
     FixRot: true
@@ -454,4 +454,496 @@ Seats:
     ExcludeWith:
       Seats: [1]        # Cannot be used simultaneously with seat  1
       Racks: [0, 2]     # Cannot be used simultaneously with rack 0 and 2
+```
+
+## Racks
+
+| Option Name     | Description                                                                  | Type                 | Range / Notes                                                                  |
+| ---------------- | --------------------------------------------------------------------------- | -------------------- | -----------------------------------------------------------------------------|
+| Pos / Position   | The position of the seat rack relative to the aircraft model center         | Vector3d             | `[x, y, z]` — coordinates in model space                                     |
+| Camera / Cam     | Defines the camera configuration when viewing from this rack                | Map<CameraPosition>  |   See [Camera Positions](#camera-positions)                                  |
+| Names / Name     | Name(s) of entities this rack can hold or deploy                            | String / List<String> | Accepts a single string, list of strings, or string array                   |
+| Range            | Deployment or interaction range of this rack                                | Float                | Usually in meters; defines reach or activation distance                      |
+| OpenParaAlt      | Altitude threshold for automatically opening parachutes                     | Float                | Used for entities that eject at high altitude                                |
+| Yaw              | Horizontal orientation of the rack                                          | Float                | -180 → 180 degrees                                                           |
+| Pitch            | Vertical orientation of the rack                                            | Float                | -90 → 90 degrees                                                             |
+| RotSeat          | Whether this rack’s seat/camera can rotate                                  | Boolean              | `true` or `false`                                                            |
+| ExcludeWith      | Prevents mutual usage between specified seats/racks                         | Map<String, List<Integer>> | Supports keys `Seats` and `Racks`, listing indices to exclude          |
+
+**Notes**
+- Racks are indexed **after** seats.  
+  For example, if there are 4 seats, the first rack index will start at **5**.  
+- Exclusion lists can cross-reference between seats and racks to prevent overlap or simultaneous use.
+
+**Example**
+
+```yaml
+Racks:
+  - Pos: [0.0, 0.8, -2.0]
+    Camera:
+      Pos: [0.0, 1.2, -1.0]
+      Yaw: 0
+      Pitch: -10
+      FixedRot: true
+    Names: ["cargo"]
+    Range: 15.0
+    OpenParaAlt: 200.0
+    Yaw: 0
+    Pitch: -5
+    RotSeat: false
+    ExcludeWith:
+      Seats: [1, 2]
+      Racks: [1]
+  - Pos: [0.5, 0.8, -2.0]
+    Camera:
+      Pos: [0.2, 1.1, -1.1]
+      Yaw: 10
+      Pitch: -8
+    Name: "drone_bay"
+    Range: 20.0
+    OpenParaAlt: 300.0
+    RotSeat: true
+```
+## Wheels
+
+| Option Name       | Description                                                             | Type                   | Range / Notes                                                                 |
+| ----------------- | ----------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------- |
+| Hitboxes           | Defines individual wheel positions and hitboxes                          | List<Map<String, Object>> | Each element describes a wheel with its position, size, and properties      |
+| WheelRotation      | Rotation speed of wheels                                                 | Float                  | -10,000 → 10,000 (arbitrary units, typically per-tick rotation)            |
+| TrackRotation      | Rotation speed of track rollers (if applicable)                          | Float                  | -10,000 → 10,000 (arbitrary units)                                         |
+
+**Notes**
+- `Hitboxes` are automatically sorted by `z` coordinate from front to back.
+- Wheels define collision for wheels/tracks.
+
+**Example**
+
+```yaml
+Wheels:
+  Hitboxes:
+    - Pos: [1.2, 0.0, 2.0]
+      Size: [0.5, 0.3, 0.5]
+    - Pos: [-1.2, 0.0, 2.0]
+      Size: [0.5, 0.3, 0.5]
+  WheelRotation: 360.0
+  TrackRotation: 180.0
+```
+
+# Aircraft Components
+
+## Common Part Fields
+
+Every component extending `DrawnPart`(Every single one except wheel) supports these base options shared across all part types.
+> Important: the old parsing system did not allow for setting custom part
+> names. If you followed the old model group name schema, or are porting an
+> existing model, you can leave it empty. Lists of parts are ordered
+> sequentially as provided within the lisit.
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| Pos / Position | Position of the part relative to the aircraft model origin | Vector3d | `[x, y, z]` in model space (required) |
+| Rot / Rotation | Rotation of the part around each axis | Vector3d | `[x, y, z]` in degrees |
+| PartName | Unique model name or identifier | String | Defaults to `<parttype><index>` if not specified |
+
+---
+
+## Camera Components
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| YawSync | Syncs camera yaw with aircraft yaw | Boolean | Default: `true` |
+| PitchSync | Syncs camera pitch with aircraft pitch | Boolean | Default: `false` |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+Components:
+  Camera:
+    - Pos: [0.0, 1.0, -2.0]
+      Rot: [0.0, 0.0, 0.0]
+      PartName: "camera_tail"
+      YawSync: true
+      PitchSync: false
+```
+
+## Canopy
+
+| Option Name | Description                                | Type    | Range / Notes               |
+| ----------- | ------------------------------------------ | ------- | --------------------------- |
+| MaxRotation | Maximum canopy rotation angle              | Float   | `-180 → 180` (default `90`) |
+| IsSliding   | If true, canopy slides instead of rotating | Boolean | Default: `false`            |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+ Components:
+   Canopy:
+     - Pos: [0.0, 1.2, 0.5]
+       Rot: [0.0, 0.0, 0.0]
+       maxRotation: 110
+       isSliding: true
+```
+
+## Hatch
+
+| Option Name | Description                               | Type    | Range / Notes               |
+| ----------- | ----------------------------------------- | ------- | --------------------------- |
+| MaxRotation | Maximum hatch rotation angle              | Float   | `-180 → 180` (default `90`) |
+| IsSliding   | If true, hatch slides instead of rotating | Boolean | Default: `false`            |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+ Components:
+   Hatch:
+     - Pos: [0.0, 0.8, 0.4]
+       Rot: [0.0, 0.0, 0.0]
+       maxRotation: 75
+       isSliding: false
+```
+
+## Light Hatch
+
+| Option Name | Description                                     | Type    | Range / Notes               |
+| ----------- | ----------------------------------------------- | ------- | --------------------------- |
+| MaxRotation | Maximum light hatch rotation angle              | Float   | `-180 → 180` (default `90`) |
+| IsSliding   | If true, light hatch slides instead of rotating | Boolean | Default: `false`            |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+Components:
+  LightHatch:
+    - Pos: [0.0, 1.0, 0.6]
+      Rot: [0.0, 0.0, 0.0]
+      maxRotation: 90
+      isSliding: false
+```
+
+## Weapon Bay Components
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| WeaponName | Name of the weapon assigned to this bay | String | **Required** – must match a defined weapon name |
+| MaxRotation | Maximum rotation angle of the bay door | Float | `-180 → 180` (default `90`) |
+| IsSliding | Whether the bay door slides instead of rotating | Boolean | Default: `false` |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+Components:
+  WeaponBay:
+    - Pos: [0.0, 0.5, -1.2]
+      Rot: [0.0, 0.0, 0.0]
+      WeaponName: missile
+      MaxRotation: 120
+      IsSliding: false
+```
+
+## Repelling Hooks
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| Pos / Position | Hook attachment position relative to the aircraft model | Vector3d | `[x, y, z]` in model space — **required** |
+| Interval | Time interval between rope drops or hook deployments | Integer | Default: `0` (instant); higher = slower |
+---
+
+**Example**
+```yaml
+Components:
+  RepelHook:
+    - Pos: [0.0, -0.8, 1.2]
+      Interval: 10
+    - Pos: [0.5, -0.8, 1.2]
+      Interval: 5
+```
+
+## Rotating Parts
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| Speed | Rotation speed of the part | Float | Degrees per tick (can be negative) |
+| AlwaysRotate | Whether this part rotates continuously, regardless of state | Boolean | `true` or `false` |
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+Components:
+  Rotation:
+    - Pos: [0.0, 0.5, 1.0]
+      Rot: [0, 0, 0]
+      Speed: 20
+      AlwaysRotate: true
+    - Pos: [0.0, 0.5, -1.0]
+      Speed: -15
+      AlwaysRotate: false
+```
+
+| Option Name    | Description                                                      | Type     | Range / Notes                     |
+| -------------- | ---------------------------------------------------------------- | -------- | --------------------------------- |
+| Direction      | Rotation direction multiplier                                    | Float    | Default `0`; positive = clockwise |
+| Pivot          | Pivot point offset for steering wheel rotation                   | Vector3d | `[x, y, z]`; default `[0,0,0]`    |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+ Components:
+   SteeringWheel:
+     - Pos: [0.2, 1.0, 0.8]
+       Direction: 1
+       Pivot: [0.0, 0.0, 0.0]
+     - Pos: [-0.2, 1.0, 0.8]
+       Direction: -1
+       Pivot: [0.0, 0.0, 0.0]
+```
+
+
+## Wheel
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| Direction | Wheel rotation direction and speed scaling | Float | `-1800 → 1800` |
+| Pivot | Local pivot point for rotation | Vector3d | `[x, y, z]`; default `[0, 0, 0]` |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+```yaml
+Components:
+  Wheel:
+    - Position: [1.2, -0.5, 2.0]
+      Rotation: [0, 1, 0]
+      Direction: 1800
+      Pivot: [0.0, 0.0, 0.0]
+    - Position: [-1.2, -0.5, 2.0]
+      Rotation: [0, 1, 0]
+      Direction: -1800
+      Pivot: [0.0, 0.0, 0.0]
+```
+
+
+## LandingGear
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| MaxRotation | Maximum rotation angle (normalized to ±2.0) | Float | `-180 → 180`; default `90` |
+| IsReverse | Whether to invert the gear’s rotation | Boolean | default `false` |
+| IsHatch | Whether the gear acts as a hatch (e.g. door covering landing gear) | Boolean | default `false` |
+| ArticulatedRotation | Secondary rotation axis for multi-jointed gear | Vector3d | optional |
+| MaxArticulatedRotation | Maximum rotation for the articulated joint (normalized) | Float | `-180 → 180`; default `90` |
+| SlideVec | Sliding vector during gear extension/retraction | Vector3d | optional |
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+```yaml
+Components:
+  LandingGear:
+    - Position: [0.5, -1.2, 2.0]
+      Rotation: [0, 0, 1]
+      MaxRotation: 120
+      IsReverse: true
+    - Position: [1.3, -1.4, -1.8]
+      Rotation: [1, 0, 0]
+      MaxRotation: 90
+      ArticulatedRotation: [0, 1, 0]
+      MaxArticulatedRotation: 45
+      SlideVec: [0.0, -0.3, 0.0]
+```
+
+## Weapon Component
+
+| Option Name | Description | Type | Range / Notes |
+|--------------|-------------|------|----------------|
+| WeaponNames | Slash-separated weapon name list | String | `"mg1/mg2"`; defaults to `"unnamed"` |
+| BarrelRot | Enables rotating barrels (e.g. Gatling) | Boolean | default `false` |
+| IsMissile | Whether this weapon is a missile launcher | Boolean | default `false` |
+| HideGM | Hide guided missile model while loaded | Boolean | default `false` |
+| Yaw | Enables horizontal rotation | Boolean | default `false` |
+| Pitch | Enables vertical rotation | Boolean | default `false` |
+| RecoilBuf | Recoil translation buffer | Float | default `0.0` |
+| Turret | Marks as a fully rotating turret | Boolean | default `false` |
+| Children | Defines sub-barrels / sub-weapons | List<Map> | optional — see below |
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+### Weapon Child Structure
+
+| Child Option | Description | Type | Range / Notes |
+|---------------|-------------|------|----------------|
+| Position | Offset from parent weapon | Vector3d | `[x, y, z]` — **optional**, defaults to `[0,0,0]` |
+| Rotation | Local rotation relative to parent | Vector3d | `[x, y, z]` |
+| Yaw | Enables local yaw | Boolean | default `false` |
+| Pitch | Enables local pitch | Boolean | default `false` |
+| RecoilBuf | Recoil value for this child weapon | Float | default `0.0` |
+---
+
+ **Example**
+
+```yaml
+Components:
+  Weapon:
+    - Position: [0.2, 1.4, -2.1]
+      Rotation: [0, 0, 0]
+      WeaponNames: "m2_rws"
+      BarrelRot: true
+      Yaw: true
+      Pitch: true
+      Turret: false
+      RecoilBuf: 0.25
+      Children:
+        - Position: [0.0, -0.1, 0.5]
+          Rotation: [0, 0, 0]
+          Yaw: false
+          Pitch: true
+          RecoilBuf: 0.05
+        - Position: [0.0, 0.1, 0.5]
+          Rotation: [0, 0, 0]
+          RecoilBuf: 0.05
+    - Position: [-0.8, 1.0, -3.2]
+      WeaponNames: "mg7_62mm_mbt"
+      Turret: true
+      HideGM: true
+```
+
+## SearchLight 
+
+| Option Name      | Description                                           | Type       | Range / Notes                                   |
+|------------------|-------------------------------------------------------|-----------|-------------------------------------------------|
+| ColorStart       | Start color of the light beam                        | Hex Color | Defaults to white `0xFFFFFF`                   |
+| ColorEnd         | End color of the light beam                          | Hex Color | Defaults to white `0xFFFFFF`                   |
+| Height           | Height of the light beam                             | Float     | Default `1.0`                                  |
+| Width            | Width of the light beam                              | Float     | Default `1.0`                                  |
+| Yaw              | Horizontal rotation offset                            | Float     | Degrees                                        |
+| Pitch            | Vertical rotation offset                              | Float     | Degrees                                        |
+| StRot            | Static rotation applied to the beam                  | Float     | Degrees                                        |
+| FixedDirection   | If true, light points in a fixed direction          | Boolean   | Default `false`                                |
+| Steering         | If true, light's angle is affected by steering         | Boolean   | Default `false`                                |
+
+---
+
+> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+
+**Example**
+
+```yaml
+Components:
+  SearchLight:
+    - Position: [0.5, 1.2, -2.0]
+      ColorStart: "0xFFFFAA"
+      ColorEnd: "0xFFAAFF"
+      Height: 2.5
+      Width: 1.0
+      Yaw: 30
+      Pitch: -15
+      StRot: 0
+      FixedDirection: true
+      Steering: false
+    - Position: [-0.5, 1.2, -2.0]
+      ColorStart: "0xFFFFFF"
+      ColorEnd: "0xFFFFFF"
+      Height: 2.0
+      Width: 1.0
+      Yaw: -30
+      Pitch: -10
+      StRot: 5
+      FixedDirection: false
+      Steering: true
+```
+
+## TrackRoller
+
+| Option Name   | Description                                 | Type       | Range / Notes                      |
+|---------------|---------------------------------------------|-----------|-----------------------------------|
+| Pos / Position | Position of the track roller on the model   | Vector3d  | `[x, y, z]` — **required**        |
+| Rot / Rotation | Rotation offset of the roller               | Vector3d  | Defaults to `[0, 0, 0]` if omitted, impossible to set in original parser.|
+
+---
+
+
+**Example**
+
+```yaml
+Components:
+  TrackRoller:
+    - Position: [1.0, 0.2, -1.5]
+    - Position: [-1.0, 0.2, -1.5]
+      Rotation: [0.0, 0.0, 0.0]
+```
+
+## Throttle
+
+| Option Name   | Description                                 | Type       | Range / Notes                      |
+|---------------|---------------------------------------------|-----------|-----------------------------------|
+| SlidePos      | Position offset for the slider animation    | Vector3d  | Defaults to `[0, 0, 0]`           |
+| MaxAngle      | Maximum rotation/animation angle for the throttle | Float  | 0 → 360                           |
+
+---
+
+**Example**
+
+```yaml
+Components:
+  Throttle:
+    - Position: [0.5, 1.2, -0.3]
+      Rotation: [0, 0, 0]
+      SlidePos: [0.0, 0.5, 0.0]
+      MaxAngle: 45.0
+```
+
+## CrawlerTrack Component
+
+
+| Option Name     | Description                                                          | Type         | Range / Notes                                               |
+|-----------------|----------------------------------------------------------------------|-------------|-------------------------------------------------------------|
+| TrackList       | Ordered list of track coordinates (x, y pairs)                       | List<[Float, Float]> | Must contain at least 4 points; forms the track loop       |
+| SegmentLength   | Distance between interpolated track segments                         | Float       | Defaults to `1.0`                                          |
+| ZOffset         | Vertical offset of the track relative to the aircraft model          | Float       | Positive for one side, negative for the other              |
+| IsReverse       | If true, the track coordinates are processed in reverse order       | Boolean     | Defaults to `false`                                         |
+
+---
+
+### Notes
+- Each `TrackList` entry must be a 2-element list `[x, y]`.
+- Tracks are automatically interpolated based on `SegmentLength`.
+- Rotation for each segment (`r`) is computed internally to align the track correctly.
+- CrawlerTrack inherits common DrawnPart fields like `PartName`.
+
+---
+
+**Example**
+
+```yaml
+Components:
+  CrawlerTrack:
+    - TrackList:
+        - [0.0, 0.0]
+        - [1.0, 0.0]
+        - [1.0, 1.0]
+        - [0.0, 1.0]
+      SegmentLength: 0.5
+      ZOffset: 0.3
+      IsReverse: false
 ```
