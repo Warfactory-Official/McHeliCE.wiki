@@ -8,8 +8,8 @@
 | Category             | Classification of the aircraft                                     | String or List<String> | Single string or list of strings; values are uppercased and trimmed |
 | CanRide              | Determines whether the aircraft can be piloted                     | Boolean             | true / false                                        |
 | RotorSpeed           | Base rotor speed of the aircraft                                   | Float               | Clamped -10,000 → 10,000, adjusted ±0.01            |
-| TurretPosition       | XYZ coordinates for turret rotation center                         | List<Float>         | [X, Y, Z]; ideally X and Z should be 0              |
-| GlobalUnmountPos     | Default XYZ coordinates for player dismounting                     | List<Float>         | [X, Y, Z]                                           |
+| TurretPosition       | XYZ coordinates for turret rotation center                         | Vector3d            | [X, Y, Z]; ideally X and Z should be 0              |
+| GlobalUnmountPos     | Default XYZ coordinates for player dismounting                     | Vector3d            | [X, Y, Z]                                           |
 | CreativeOnly         | Whether the aircraft is available only in creative mode            | Boolean             | true / false                                        |
 | MaxFuel              | Maximum fuel capacity                                              | Float / Integer     | 0 → 100,000,000; Formula: MaxFuel / FuelConsumption |
 | MaxHP                | Maximum health points                                              | Float / Integer     | 1 → 1,000,000,000                                   |
@@ -74,7 +74,7 @@ Sections are grouped variables, based on their category. For example, to set var
 ### Splash Particles
 | Option Name    | Description                                          | Type        | Range / Notes                               |
 | -------------- | ---------------------------------------------------- | ----------- | ------------------------------------------- |
-| Pos / Position | XYZ coordinates of the particle relative to aircraft | List<Float> | [X, Y, Z]; required                         |
+| Pos / Position | XYZ coordinates of the particle relative to aircraft | Vector3d    | [X, Y, Z]; required                         |
 | Count          | Number of particles to spawn                         | Integer     | 1 → 100                                     |
 | Size           | Visual size of each particle                         | Float       | Positive values                             |
 | Accel          | Acceleration factor applied to particles             | Float       | Positive values; 1 = default                |
@@ -127,7 +127,7 @@ Render:
 
 | Option Name     | Description                                 | Type                   | Range / Notes                                                                                                                                                                                                                                                                      |
 | --------------- | ------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pos / Positions | XYZ coordinates where the flare is deployed | List<Float>            | [X, Y, Z]; required                                                                                                                                                                                                                                                                |
+| Pos / Positions | XYZ coordinates where the flare is deployed | Vector3d               | [X, Y, Z]; required                                                                                                                                                                                                                                                                |
 | Type / Types    | Type(s) of flare to deploy                  | String or List<String> | Accepts one or multiple strings. Valid values: `NONE`, `NORMAL`, `LARGE_AIRCRAFT`, `SIDE`, `FRONT`, `DOWN`, `SMOKE_LAUNCHER`. Defaults to `NONE` if omitted. Legacy integer mapping: `NONE=0`, `NORMAL=1`, `LARGE_AIRCRAFT=2`, `SIDE=3`, `FRONT=4`, `DOWN=5`, `SMOKE_LAUNCHER=10`. |
 
 **Example**
@@ -234,8 +234,6 @@ PhysicalProperties:
 
 ## Armor
 
-All keys under `Armor` must match exactly as shown below. Values outside the specified ranges will be clamped to their min/max values.  
-
 | Option Name            | Description                                              | Type   | Range / Notes                                |
 | ---------------------- | -------------------------------------------------------- | ------ | -------------------------------------------- |
 | ArmorDamageFactor       | Factor reducing incoming damage based on armor          | Float  | 0 → 10,000                                   |
@@ -244,9 +242,8 @@ All keys under `Armor` must match exactly as shown below. Values outside the spe
 | DamageFactor            | Multiplier applied to all incoming damage               | Float  | 0 → 1                                        |
 | SubmergedDamageHeight   | The vertical offset relative to the aircraft's position at which water (or similar fluid blocks) starts damaging the aircraft      | Float  | -1000 → 1000                                 |
 
----
 
-**Example**
+**Example** 
 
 ```yaml
 Armor:
@@ -255,4 +252,133 @@ Armor:
   ArmorMaxDamage: 50000.0
   DamageFactor: 0.8
   SubmergedDamageHeight: -2.5
+```
+
+## UAV
+
+| Option Name    | Description                                                                 | Type    | Range / Notes                                  |
+| --------------- | --------------------------------------------------------------------------- | ------- | ---------------------------------------------- |
+| IsUav           | Enables UAV behavior — makes the aircraft remote-controllable.              | Boolean | `true` / `false`                              |
+| IsSmallUav      | Marks the aircraft as a small UAV (usually lighter, with reduced range).    | Boolean | `true` / `false`                              |
+| IsNewUav        | Indicates use of the updated UAV control system (used by newer models).     | Boolean | `true` / `false`                              |
+| IsTargetDrone   | Marks this UAV as a target drone (AI-controlled dummy target for training). | Boolean | `true` / `false`                              |
+
+**Example**
+
+```yaml
+Uav:
+  IsUav: true
+  IsSmallUav: false
+  IsNewUav: true
+  IsTargetDrone: false
+    ```
+
+## Sound
+
+
+| Option Name | Description                                                    | Type   | Range / Notes                       |
+| ------------ | -------------------------------------------------------------- | ------ | ----------------------------------- |
+| MoveSound    | The sound file name used for aircraft movement.                | String | Path relative to sound registry     |
+| Volume / Vol | Controls overall playback volume of the movement sound.        | Float  | 0 → 10                              |
+| Pitch        | Adjusts pitch (frequency) of the movement sound.               | Float  | 1 → 10                              |
+| Range        | Maximum distance (in blocks) where the sound can be heard.     | Float  | 1 → 1000                            |
+
+**Example**
+
+```yaml
+Sound:
+  MoveSound: "bfiftytwo"
+  Volume: 5.0
+  Pitch: 1.2
+  Range: 500.0
+```
+
+## BoundingBoxes
+
+Defines the physical collision boxes and damage regions of an aircraft.  
+Each entry describes one bounding box with position, size, and optional attributes.
+
+| Option Name   | Description                                                                                         | Type    | Range / Notes                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------- |
+| Pos / Position | Center position of the bounding box relative to aircraft origin.                                   | Vector3d | Format: `[x, y, z]`                                                          |
+| Size           | Size (width, height, depth) of the box.                                                             | Vector3d | Format: `[x, y, z]` — must be positive values                                |
+| DamageFactor / DmgFact | Multiplier for damage applied when the box is hit.                                          | Float   | Default: `1.0`                                                               |
+| Name           | Optional identifier for the bounding box (not required).                                            | String  | Example: `"engine_core"`                                                     |
+| Type           | Defines the bounding box category.                                                                 | Enum    | Allowed: `DEFAULT`, `ENGINE`, `TURRET`                                       |
+
+**Example**
+
+```yaml
+BoundingBoxes:
+  - Pos: [0.0, 1.0, 0.0]
+    Size: [1.0, 1.0, 2.0]
+    DamageFactor: 0.8
+    Type: ENGINE
+
+  - Pos: [0.0, 2.5, -1.0]
+    Size: [0.8, 0.8, 0.8]
+    DmgFact: 1.2
+    Type: TURRET
+
+  - Pos: [0.0, 0.5, 0.0]
+    Size: [1.5, 0.5, 1.5]
+    Type: DEFAULT
+```
+
+## Camera
+
+| Option Name       | Description                                                                 | Type        | Range / Notes                                        |
+| ------------------ | --------------------------------------------------------------------------- | ------------ | ---------------------------------------------------- |
+| ThirdPersonDist    | Distance from the aircraft when in third-person view                        | Float        | 4 → 100                                              |
+| Zoom / CameraZoom  | Default camera zoom multiplier                                              | Float / Int  | 1 → 10                                               |
+| DefaultFreeLook    | Whether freelook (independent camera rotation) is enabled by default        | Boolean      | `true` or `false`                                   |
+| RotationSpeed      | How fast the camera rotates when freelook is active                         | Float        | 0 → 10,000                                           |
+| Pos / Positions    | List of additional camera positions with custom coordinates and angles       | List<CameraPosition> | Each element is a map with per-position attributes   |
+
+**Example**
+
+```yaml
+Camera:
+  ThirdPersonDist: 12.5
+  CameraZoom: 3
+  DefaultFreeLook: true
+  RotationSpeed: 5000.0
+  Positions:
+    - Pos: [0.0, 1.5, -3.0]
+      Yaw: 0
+      Pitch: -10
+      Zoom: 2
+    - Pos: [0.0, 0.8, 1.2]
+      Yaw: 180
+      Pitch: 5
+      Zoom: 1
+```
+
+### Camera Positions
+
+| Option Name        | Description                                                        | Type     | Range / Notes                                       |
+| ------------------- | ------------------------------------------------------------------ | -------- | --------------------------------------------------- |
+| Pos / Position      | Camera offset position from aircraft center                        | Vector3d  | `[x, y, z]` in model space                          |
+| AlwaysCameraView    | If true, forces this camera to always render from this perspective  | Boolean  | Affects global camera handling                      |
+| FixedRot            | If true, the camera rotation is fixed and ignores player input      | Boolean  | Useful for cinematic or turret-linked cameras        |
+| Yaw                 | Horizontal rotation offset (degrees)                               | Float    | -180 → 180                                          |
+| Pitch               | Vertical rotation offset (degrees)                                 | Float    | -90 → 90                                            |
+
+**Example**
+
+```yaml
+Camera:
+  ThirdPersonDist: 10
+  CameraZoom: 2
+  DefaultFreeLook: false
+  Positions:
+    - Pos: [0.0, 1.5, -3.0]
+      FixedRot: true
+      Yaw: 0
+      Pitch: -15
+    - Pos: [0.0, 0.8, 1.2]
+      FixedRot: false
+      Yaw: 180
+      Pitch: 5
+      AlwaysCameraView: true
 ```
