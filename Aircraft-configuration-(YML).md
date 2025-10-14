@@ -360,7 +360,7 @@ Camera:
 | ------------------- | ------------------------------------------------------------------ | -------- | --------------------------------------------------- |
 | Pos / Position      | Camera offset position from aircraft center                        | Vector3d  | `[x, y, z]` in model space                          |
 | AlwaysCameraView    | If true, forces this camera to always render from this perspective  | Boolean  | Affects global camera handling                      |
-| FixedRot            | If true, the camera rotation is fixed and ignores player input      | Boolean  | Useful for cinematic or turret-linked cameras        |
+| FixedRot            | If true, the camera rotation is fixed and ignores player input      | Boolean  |  Used for turret-linked cameras        |
 | Yaw                 | Horizontal rotation offset (degrees)                               | Float    | -180 → 180                                          |
 | Pitch               | Vertical rotation offset (degrees)                                 | Float    | -90 → 90                                            |
 
