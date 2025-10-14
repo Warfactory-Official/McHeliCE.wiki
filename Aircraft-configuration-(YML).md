@@ -2,7 +2,7 @@
 
 | Option Name          | Description                                                        | Type                | Range / Notes                                       |
 | -------------------- | ------------------------------------------------------------------ | ------------------- | --------------------------------------------------- |
-| DisplayName          | Name displayed in-game for the aircraft                            | String or Map       | If Map, key = language code                         |
+| DisplayName          | Name displayed in-game for the aircraft                            | String or Map       | If Map, key = language code, Special Keys: DEFAULT; sets name to the same string plain string would                         |
 | Author               | Creator or author signature                                        | String              | Optional, currently used only in staging            |
 | ItemID               | Legacy item ID for backward compatibility                          | Integer             | Positive integer                                    |
 | Category             | Classification of the aircraft                                     | String or List<String> | Single string or list of strings; values are uppercased and trimmed |
