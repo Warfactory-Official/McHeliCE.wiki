@@ -13,7 +13,7 @@
 | CreativeOnly         | Whether the aircraft is available only in creative mode            | Boolean             | true / false                                        |
 | MaxFuel              | Maximum fuel capacity                                              | Float / Integer     | 0 → 100,000,000; Formula: MaxFuel / FuelConsumption |
 | MaxHP                | Maximum health points                                              | Float / Integer     | 1 → 1,000,000,000                                   |
-| Stealth              | Higher values make it harder for missiles to lock onto the vehicle | Float               | 0 → ∞ (minimum 1 depending on use)                  |
+| Stealth              | Higher values make it harder for missiles to lock onto the vehicle | Float               | 0 → 1                  |
 | FuelConsumption      | Rate of fuel consumption per unit time                             | Float               | 0 → 10,000                                          |
 | FuelSupplyRange      | Maximum range to supply fuel to other vehicles                     | Float               | 0 → 1,000                                           |
 | AmmoSupplyRange      | Maximum range to supply ammo to other vehicles                     | Float / Integer     | 0 → 1,000                                           |
@@ -36,7 +36,7 @@ GlobalUnmountPos: [0.0, 0.0, -2.0]
 CreativeOnly: false
 MaxFuel: 50000
 MaxHP: 800
-Stealth: 2.5
+Stealth: 0.2
 FuelConsumption: 500.0
 FuelSupplyRange: 300.0
 AmmoSupplyRange: 150
