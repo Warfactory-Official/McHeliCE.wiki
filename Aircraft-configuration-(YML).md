@@ -382,3 +382,76 @@ Camera:
       Pitch: 5
       AlwaysCameraView: true
 ```
+
+
+## Seats
+
+> **IMPORTANT** Seat excusions and HUD assigment has been refined. HUDs are now directly reffering to the seat that you attach it to, oppose to being a separate list. Exclusions are now based around the ID in their respecive seciton.
+
+
+| Option Name     | Description                                                                 | Type      | Range / Notes                                       |
+| ---------------- | --------------------------------------------------------------------------- | --------- | --------------------------------------------------- |
+| Pos / Position   | Seat offset from aircraft center                                            | Vector3d  | `[x, y, z]` offset from center                      |
+| Gunner           | Marks this seat as a gunner seat                                            | Boolean   | Enables turret-style camera behavior                |
+| SwitchGunner     | Allows switching to this seat from another gunner seat                      | Boolean   | Works only if both seats are `Gunner: true`         |
+| FixRot           | Locks rotation (disables player rotation input)                             | Boolean   | Common for pilot seats                              |
+| FixYaw           | Fixed yaw angle (degrees)                                                   | Float     | Optional if `FixRot` is true                        |
+| FixPitch         | Fixed pitch angle (degrees)                                                 | Float     | Optional if `FixRot` is true                        |
+| MinPitch         | Minimum allowed pitch angle (degrees)                                       | Float     | Default: -30                                        |
+| MaxPitch         | Maximum allowed pitch angle (degrees)                                       | Float     | Default: 70                                         |
+| RotSeat          | Allows seat to rotate along with camera direction                           | Boolean   | Default: false                                      |
+| InvCamPos        | Inverts the local camera offset                                             | Boolean   | Useful when model axes differ                       |
+| Hud              | Custom HUD to use for this seat                                             | String    | Name of registered HUD or `"none"`                  |
+| Camera / Cam     | Custom camera definition for this seat                                      | Object    | See [Camera Positions](#camera-positions)           |
+| ExcludeWith      | Prevents this seat from being occupied together with certain seats or racks | Object    | `{ Seats: [list], Racks: [list] }`                 |
+
+---
+
+**Example**
+
+```yaml
+Seats:
+    # Seat 0 // Will default to pilot seat
+  - Pos: [0.0, 1.0, 0.0]
+    Gunner: false
+    FixRot: true
+    FixYaw: 0
+    FixPitch: 0
+    Hud: "plane"
+    Camera:
+      Pos: [0.0, 0.8, 0.0]
+      FixedRot: true
+      Yaw: 0
+      Pitch: 0
+
+    #Seat 1
+  - Pos: [0.0, 0.5, -2.0]
+    Gunner: true
+    SwitchGunner: true
+    RotSeat: true
+    MinPitch: -45
+    MaxPitch: 80
+    Hud: "plane_gnr"
+    Camera:
+      Pos: [0.0, 0.7, -1.8]
+      FixedRot: false
+      Yaw: 0
+      Pitch: 0
+
+    # Seat 2
+  - Pos: [0.0, 0.5, -2.0]
+    Gunner: true
+    SwitchGunner: true
+    RotSeat: true
+    MinPitch: -45
+    MaxPitch: 80
+        # Hud defaults to none
+    Camera:
+      Pos: [0.0, 0.7, -1.8]
+      FixedRot: false
+      Yaw: 0
+      Pitch: 0
+    ExcludeWith:
+      Seats: [1]        # Cannot be used simultaneously with seat  1
+      Racks: [0, 2]     # Cannot be used simultaneously with rack 0 and 2
+```
