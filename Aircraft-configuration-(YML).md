@@ -547,7 +547,7 @@ Every component extending `DrawnPart`(Every single one except wheel) supports th
 
 ---
 
-## Camera Components
+## Camera 
 
 | Option Name | Description | Type | Range / Notes |
 |--------------|-------------|------|----------------|
@@ -596,7 +596,6 @@ Components:
 | ----------- | ----------------------------------------- | ------- | --------------------------- |
 | MaxRotation | Maximum hatch rotation angle              | Float   | `-180 → 180` (default `90`) |
 | IsSliding   | If true, hatch slides instead of rotating | Boolean | Default: `false`            |
----
 
 > Shares common parameters: Position/Pos, Rotation/Rot, PartName
 
@@ -617,7 +616,6 @@ Components:
 | ----------- | ----------------------------------------------- | ------- | --------------------------- |
 | MaxRotation | Maximum light hatch rotation angle              | Float   | `-180 → 180` (default `90`) |
 | IsSliding   | If true, light hatch slides instead of rotating | Boolean | Default: `false`            |
----
 
 > Shares common parameters: Position/Pos, Rotation/Rot, PartName
 
@@ -639,7 +637,6 @@ Components:
 | WeaponName | Name of the weapon assigned to this bay | String | **Required** – must match a defined weapon name |
 | MaxRotation | Maximum rotation angle of the bay door | Float | `-180 → 180` (default `90`) |
 | IsSliding | Whether the bay door slides instead of rotating | Boolean | Default: `false` |
----
 
 > Shares common parameters: Position/Pos, Rotation/Rot, PartName
 
@@ -661,7 +658,6 @@ Components:
 |--------------|-------------|------|----------------|
 | Pos / Position | Hook attachment position relative to the aircraft model | Vector3d | `[x, y, z]` in model space — **required** |
 | Interval | Time interval between rope drops or hook deployments | Integer | Default: `0` (instant); higher = slower |
----
 
 **Example**
 ```yaml
@@ -700,7 +696,6 @@ Components:
 | -------------- | ---------------------------------------------------------------- | -------- | --------------------------------- |
 | Direction      | Rotation direction multiplier                                    | Float    | Default `0`; positive = clockwise |
 | Pivot          | Pivot point offset for steering wheel rotation                   | Vector3d | `[x, y, z]`; default `[0,0,0]`    |
----
 
 > Shares common parameters: Position/Pos, Rotation/Rot, PartName
 
@@ -724,7 +719,6 @@ Components:
 |--------------|-------------|------|----------------|
 | Direction | Wheel rotation direction and speed scaling | Float | `-1800 → 1800` |
 | Pivot | Local pivot point for rotation | Vector3d | `[x, y, z]`; default `[0, 0, 0]` |
----
 
 > Shares common parameters: Position/Pos, Rotation/Rot, PartName
 
@@ -785,7 +779,6 @@ Components:
 | RecoilBuf | Recoil translation buffer | Float | default `0.0` |
 | Turret | Marks as a fully rotating turret | Boolean | default `false` |
 | Children | Defines sub-barrels / sub-weapons | List<Map> | optional — see below |
----
 
 > Shares common parameters: Position/Pos, Rotation/Rot, PartName
 
@@ -798,7 +791,6 @@ Components:
 | Yaw | Enables local yaw | Boolean | default `false` |
 | Pitch | Enables local pitch | Boolean | default `false` |
 | RecoilBuf | Recoil value for this child weapon | Float | default `0.0` |
----
 
  **Example**
 
@@ -842,7 +834,6 @@ Components:
 | FixedDirection   | If true, light points in a fixed direction          | Boolean   | Default `false`                                |
 | Steering         | If true, light's angle is affected by steering         | Boolean   | Default `false`                                |
 
----
 
 > Shares common parameters: Position/Pos, Rotation/Rot, PartName
 
@@ -880,8 +871,6 @@ Components:
 | Pos / Position | Position of the track roller on the model   | Vector3d  | `[x, y, z]` — **required**        |
 | Rot / Rotation | Rotation offset of the roller               | Vector3d  | Defaults to `[0, 0, 0]` if omitted, impossible to set in original parser.|
 
----
-
 
 **Example**
 
@@ -900,7 +889,6 @@ Components:
 | SlidePos      | Position offset for the slider animation    | Vector3d  | Defaults to `[0, 0, 0]`           |
 | MaxAngle      | Maximum rotation/animation angle for the throttle | Float  | 0 → 360                           |
 
----
 
 **Example**
 
@@ -923,7 +911,6 @@ Components:
 | ZOffset         | Vertical offset of the track relative to the aircraft model          | Float       | Positive for one side, negative for the other              |
 | IsReverse       | If true, the track coordinates are processed in reverse order       | Boolean     | Defaults to `false`                                         |
 
----
 
 ### Notes
 - Each `TrackList` entry must be a 2-element list `[x, y]`.
@@ -931,7 +918,6 @@ Components:
 - Rotation for each segment (`r`) is computed internally to align the track correctly.
 - CrawlerTrack inherits common DrawnPart fields like `PartName`.
 
----
 
 **Example**
 
@@ -946,4 +932,3 @@ Components:
       SegmentLength: 0.5
       ZOffset: 0.3
       IsReverse: false
-```
