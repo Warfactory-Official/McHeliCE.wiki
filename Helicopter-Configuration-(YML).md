@@ -36,19 +36,11 @@ HeliFeatures:
 ```yaml
 Components:
   HeliRotor:
-    - Pos: [0.0, 2.5, 0.0]
-      Rot: [0.0, 0.0, 0.0]
-      PartName: "main_rotor"
-      Count: 4
-      BladeRotation: 90
-      CanFold: true
-      OldRenderer: false
-
-    - Pos: [0.0, 1.5, -5.5]
-      Rot: [0.0, 180.0, 0.0]
-      PartName: "tail_rotor"
-      BladeCount: 2
-      BladeRot: 0
-      CanFold: false
-      OldRenderer: true
+  - Position: [0.0, 3.8, -0.91]
+    Rotation: [0.0, 1.0, 0.0]
+    BladeCount: 1
+  - Position: [0.17, 3.0, -11.55]
+    Rotation: [1.0, 0.0, 0.0]
+    PartName: blade1
+    BladeCount: 1
 ```
