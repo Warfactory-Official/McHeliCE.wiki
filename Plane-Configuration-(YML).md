@@ -36,7 +36,7 @@ PlaneFeatures:
     Pitch: 0.8
   EnableAutoPilot: true
 ```
-# Aircraft Components
+# Plane Components
 
 ## Common Part Fields
 
