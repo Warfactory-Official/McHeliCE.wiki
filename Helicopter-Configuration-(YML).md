@@ -1,3 +1,4 @@
+> Note: These are helicopter-specific features. For generic features please refer to [Aircraft configuration](https://github.com/Warfactory-Offical/McHeliCE/wiki/Aircraft%20configuration%20(YML))
 ## HeliFeatures
 
 | Option Name      | Description                                               | Type    | Range / Notes | Default |
