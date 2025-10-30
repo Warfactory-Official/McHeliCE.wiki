@@ -1,4 +1,4 @@
-## Heli Features
+## HeliFeatures
 
 | Option Name      | Description                                               | Type    | Range / Notes | Default |
 |------------------|-----------------------------------------------------------|---------|----------------|----------|
