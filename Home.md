@@ -5,7 +5,7 @@ This wiki will go over the functionalities of the mcheli content system.
 
 Content can be added by putting your content in the `mcheli_addons` folder.
 
-Folder structure is needs to be specific: `<pack name>/assets/mcheli/` is the root of your content pack, in which you will put the rest of the content. The reason behind this stems from how the content is accessed in the mod, essentially combining the content under a single URI. When adding your own content, avoid using the default `generated/` folder. Ensure all folders and file names **do not use uppercase letters, non-ascii characters and spaces**.
+Folder structure is needs to be specific: `<pack name>/assets/mcheli/` is the root of your content pack, in which you will put the rest of the content. The reason behind this stems from how the content is accessed in the mod, essentially combining the content under a single URI. When adding your own content, avoid using the default `generated/` folder. Ensure all folders and file names **do not use uppercase letters, non-ascii characters or spaces**.
 
 From there the structure is as follows:
 * `helicopters/`, `planes/`, `tanks/`, `vehicles/`, `thowables/`, `/hud` – contains all helicopter, plane, tank, vehicle throwable and hud weapon config files. Mod supports TXT and YAML format of configuration. **YAML** is the new format introduced in MCHELI CE, and it is recommended, **as any non-vanilla config settings will likely not be supported in the legacy TXT.** The legacy TXT system will remain for compatibility with the old 1.7 content packs, but will not be updated alongside YAML.
