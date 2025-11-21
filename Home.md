@@ -58,5 +58,6 @@ For animations to work, model needs to be properly grouped. Each movable part  *
 * $rotpart<num> – always-rotating part
 * $rotor<num> – helicopter rotor
 * $blade<num> – rotor blade
-* $weapon<num>_<child> – weapon child part 
+* $weapon<num>_<child> – weapon child part
+
 Note: part indexes start from 0
