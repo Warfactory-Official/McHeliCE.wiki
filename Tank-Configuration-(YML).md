@@ -1,12 +1,11 @@
-> Note: These are tank-specific features. For generic features please refer to [Aircraft configuration](Aircraft%20configuration%20(YML))
-## Tank Features
+> Note: This page documents tank-specific YAML keys. Generic keys are in [Aircraft configuration (YML)](Aircraft-configuration-(YML)).
 
-| Option Name | Description | Type | Range / Notes | Default |
-|--------------|-------------|------|----------------|----------|
-| WeightType | Determines the tank’s general mass classification and handling characteristics | Enum (`UNKNOWN`, `CAR`, `TANK`) | Case-insensitive | `UNKNOWN` |
-| WeightedCenterZ / CenterZ | Adjusts the Z-axis position of the vehicle’s center of mass | Float | `-1000 → 1000` | `0.0` |
+## TankFeatures
 
----
+| Option Name | Type | Notes |
+|---|---|---|
+| `WeightType` | `Enum` | Allowed: `UNKNOWN`, `CAR`, `TANK`. |
+| `WeightedCenterZ` / `CenterZ` | `Number` | Intended center-of-mass Z offset. Current parser clamps but does not assign value (no runtime effect in current build). |
 
 **Example**
 
@@ -14,3 +13,4 @@
 TankFeatures:
   WeightType: TANK
   CenterZ: -0.25
+```

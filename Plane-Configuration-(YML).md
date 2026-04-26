@@ -1,28 +1,25 @@
-> Note: These are plane-specific features. For generic features please refer to [Aircraft configuration](Aircraft%20configuration%20(YML))
-# PlaneFeatures
+> Note: This page documents plane-specific YAML keys. Generic keys are in [Aircraft configuration (YML)](Aircraft-configuration-(YML)).
 
+## PlaneFeatures
 
+| Option Name | Type | Notes |
+|---|---|---|
+| `VariableSweepWing` | `Boolean` | Enables variable sweep wing logic. |
+| `SweepWingSpeed` | `Number` | Clamped to `0..5.0`. |
+| `EnableVtol` | `Boolean` or `Map` | Boolean form works. Map form is currently not applied due parser bug (see note below). |
+| `EnableAutoPilot` | `Boolean` | Enables autopilot capability. |
 
-| Option Name        | Description                                                   | Type                      | Range / Notes                                           |
-| ------------------ | ------------------------------------------------------------- | ------------------------- | ------------------------------------------------------- |
-| VariableSweepWing  | Enables variable sweep wings (movable wings)                  | Boolean                   | true / false                                            |
-| SweepWingSpeed     | Speed factor controlling how quickly wings sweep              | Float                     | Minimum 5.0; higher = faster sweep                      |
-| EnableVtol         | Enables vertical take-off and landing (VTOL) functionality    | Boolean / Map<String, Object> | Can be a simple `true/false` toggle or a nested config  |
-| EnableAutoPilot    | Enables the aircraft’s automatic flight control system        | Boolean                   | true / false                                            |
+### `EnableVtol` map schema (intended)
 
----
+The parser intends to accept:
 
-### EnableVtol (Nested Configuration)
+| Option Name | Type |
+|---|---|
+| `IsDefault` | `Boolean` |
+| `Yaw` | `Number` |
+| `Pitch` | `Number` |
 
-If `EnableVtol` is specified as a **map**, additional parameters can fine-tune VTOL behavior.
-
-| Option Name | Description                                  | Type    | Range / Notes                          |
-| ------------ | -------------------------------------------- | ------- | -------------------------------------- |
-| IsDefault    | Whether VTOL mode is enabled by default      | Boolean | true / false                           |
-| Yaw          | Yaw rotation scaling factor during VTOL      | Float   | Minimum 1.0                            |
-| Pitch        | Pitch control scaling factor during VTOL     | Float   | 0.01 → 1.0                             |
-
----
+Current behavior in code: the nested map branch iterates the wrong map and does not apply these fields. Use boolean form for now.
 
 **Example**
 
@@ -30,122 +27,67 @@ If `EnableVtol` is specified as a **map**, additional parameters can fine-tune V
 PlaneFeatures:
   VariableSweepWing: true
   SweepWingSpeed: 10.0
-  EnableVtol:
-    IsDefault: true
-    Yaw: 2.0
-    Pitch: 0.8
+  EnableVtol: true
   EnableAutoPilot: true
 ```
-# Plane Components
 
-## Common Part Fields
+## Plane Components
 
-Every component extending `DrawnPart` (all except wheel) supports these shared base options.  
-> **Note:** The legacy parser didn’t allow custom part names — existing models that follow the old group name schema can leave it empty.  
-> Parts in lists are ordered sequentially as defined.
+All entries support base drawn-part fields (`Pos/Position`, `Rot/Rotation`, `PartName`).
 
-| Option Name     | Description                                      | Type     | Range / Notes                                   |
-| ---------------- | ------------------------------------------------ | -------- | ----------------------------------------------- |
-| Pos / Position   | Position of the part relative to aircraft origin | Vector3d | `[x, y, z]` in model space (required)           |
-| Rot / Rotation   | Rotation of the part around each axis            | Vector3d | `[x, y, z]` in degrees                          |
-| PartName         | Unique model name or identifier                  | String   | Defaults to `<parttype><index>` if not provided |
+### `Components.PlaneRotor`
 
----
+| Option Name | Type | Notes |
+|---|---|---|
+| `RotFactor` | `Number` | Clamped `-180..180`, internally divided by `90`. |
+| `Blades` | `List<Map>` | Optional blade list. |
 
-## PlaneRotor
+Blade entry keys:
 
-Defines a rotating rotor component for aircraft, such as propellers or fans.  
-Each rotor may contain multiple `Blades`, each with its own number and rotation offset.
+| Option Name | Type |
+|---|---|
+| `BladeNum` | `Integer` |
+| `BladeRot` | `Integer` |
 
-| Option Name | Description                              | Type                      | Range / Notes                                 |
-| ------------ | ---------------------------------------- | ------------------------- | --------------------------------------------- |
-| RotFactor    | Rotation scaling factor for rotor speed  | Float                     | `-180 → 180`; divided by 90 internally        |
-| Blades       | List of blade definitions (see below)    | List<Map<String, Object>> | Required for multi-blade rotors               |
+### `Components.Wing`
 
-### Blade
-| Option Name | Description                          | Type    | Range / Notes                    |
-| ------------ | ------------------------------------ | ------- | -------------------------------- |
-| BladeNum     | Sequential index of the blade        | Integer | Default: 1                       |
-| BladeRot     | Base rotation offset for this blade  | Integer | Degrees; positive = clockwise    |
+| Option Name | Type | Notes |
+|---|---|---|
+| `MaxRotation` / `MaxRot` | `Number` | Clamped `-180..180`. |
+| `Pylons` | `List<Map>` | Optional pylon list. |
 
-> Shares common parameters: Position/Pos, Rotation/Rot, PartName
+Pylon entry keys:
+
+| Option Name | Type |
+|---|---|
+| `MaxRotation` / `MaxRot` | `Number` |
+
+### `Components.Nozzle`
+
+No nozzle-specific keys beyond base drawn-part fields.
 
 **Example**
 
 ```yaml
 Components:
   PlaneRotor:
-  - Position: [0.0, 1.527, 2.07]
-    Rotation: [1.0, 0.0, 0.0]
-    RotFactor: 90.0
-    Blades:
-    - Position: [0.0, 1.527, 2.07]
-      Rotation: [0.0, 0.0, -1.0]
-      BladeNum: 1
-      BladeRot: 0
-```
----
-## Wing
-
-Defines a wing part of the aircraft, optionally containing pylons for mounting weapons or external parts.
-
-> Shares common parameters: Position/Pos, Rotation/Rot, PartName
-
-| Option Name | Description | Type | Range / Notes | Default |
-|--------------|-------------|------|----------------|----------|
-| MaxRotation / MaxRot | Maximum flap or wing rotation angle | Float | `-180 → 180` | `0` |
-| Pylons | List of pylons attached to this wing | List<Map> | Each pylon defines an attachable sub-part | — |
----
-### Pylon
-
-| Option Name | Description | Type | Range / Notes | Default |
-|--------------|-------------|------|----------------|----------|
-| MaxRotation / MaxRot | Maximum rotation allowed for the pylon | Float | `-180 → 180` | `0` |
-
-> Shares common parameters: Position/Pos, Rotation/Rot, PartName
-
-**Example**
-
-```yaml
-Components:
-   Wing:
-  - Position: [1.5, 2.5, -4.57]
-    Rotation: [0.0, 1.0, 0.0]
-    PartName: wing0
-    MaxRotation: 35.0
-    Pylons:
-    - Position: [6.69, 2.5, -7.18]
-      Rotation: [0.0, -1.0, 0.0]
-      PartName: wing0_pylon0
-      MaxRotation: 35.0
-    - Position: [3.92, 2.5, -6.34]
-      Rotation: [0.0, -1.0, 0.0]
-      PartName: wing0_pylon1
-      MaxRotation: 35.0
-  - Position: [-1.5, 2.5, -4.57]
-    Rotation: [0.0, -1.0, 0.0]
-    PartName: wing1
-    MaxRotation: 35.0
-    Pylons:
-    - Position: [-6.69, 2.5, -7.18]
+    - Position: [0.0, 1.5, 2.0]
+      Rotation: [1.0, 0.0, 0.0]
+      RotFactor: 90
+      Blades:
+        - Position: [0.0, 1.5, 2.0]
+          Rotation: [0.0, 0.0, -1.0]
+          BladeNum: 1
+          BladeRot: 0
+  Wing:
+    - Position: [1.5, 2.5, -4.5]
       Rotation: [0.0, 1.0, 0.0]
-      PartName: wing1_pylon0
-      MaxRotation: 35.0
-    - Position: [-3.92, 2.5, -6.34]
-      Rotation: [0.0, 1.0, 0.0]
-      PartName: wing1_pylon1
-      MaxRotation: 35.0
-```
----
-## Nozzle
-
-Nozzle does not have any extra variables
-> Shares common parameters: Position/Pos, Rotation/Rot, PartName
-
-```yaml
-Components:
+      MaxRotation: 35
+      Pylons:
+        - Position: [6.6, 2.5, -7.1]
+          Rotation: [0.0, -1.0, 0.0]
+          MaxRotation: 35
   Nozzle:
-  - Position: [0.0, 1.92, -8.47]
-    Rotation: [-1.0, 0.0, 0.0]
-    PartName: nozzle0
+    - Position: [0.0, 1.9, -8.4]
+      Rotation: [-1.0, 0.0, 0.0]
 ```
