@@ -11,6 +11,7 @@ This wiki documents the CE content system and runtime configuration.
 - [Ship configuration (YML)](Ship-Configuration-(YML))
 - [Vehicle configuration (YML)](Vehicle-Configuration-(YML))
 - [Weapon configuration (YML)](Weapon-Configuration-(YML))
+- [HUD configuration (YML)](HUD-Configuration-(YML))
 - [Throwable configuration (YML)](Throwable-Configuration-(YML))
 
 HBM/NTM compatibility fields are documented in [Weapon configuration (YML)](Weapon-Configuration-(YML)).

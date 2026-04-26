@@ -240,6 +240,7 @@ All YAML keys are documented on the type pages below.
 - [Ship configuration (YML)](Ship-Configuration-(YML))
 - [Vehicle configuration (YML)](Vehicle-Configuration-(YML))
 - [Weapon configuration (YML)](Weapon-Configuration-(YML))
+- [HUD configuration (YML)](HUD-Configuration-(YML))
 - [Throwable configuration (YML)](Throwable-Configuration-(YML))
 
 HBM/NTM payload configuration is documented in [Weapon configuration (YML)](Weapon-Configuration-(YML)).
