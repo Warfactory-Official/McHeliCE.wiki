@@ -16,6 +16,12 @@ This wiki documents the CE content system and runtime configuration.
 
 HBM/NTM compatibility fields are documented in [Weapon configuration (YML)](Weapon-Configuration-(YML)).
 
+## Gameplay features
+
+- [McHeli Wingman](McHeli-Wingman) — AI wingmen, UAV range extension, marker-based bases and autonomous flight missions (`/wingman`).
+
+New CE weapon types — `laser`, `railgun` and `buckshot` — are documented under [Weapon types](Weapon-Configuration-(YML)#weapon-types), along with the proximity-fuse / AHEAD airburst keys.
+
 ## How do I add my own content?
 
 Content can be added by putting your content in the `mcheli_addons` folder.
